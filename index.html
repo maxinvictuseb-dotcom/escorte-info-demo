@@ -68,10 +68,10 @@ footer{text-align:center;font-size:11px;color:#8792a0;padding:20px}.hidden{displ
  <div class="card"><h3>Historique chronologique des événements</h3><div id="historiqueEvenements" class="empty">Chargement…</div></div>
 </section>
 <section id="commandement" class="page"><h2>COMMANDEMENT – Tableau de bord</h2><div class="meta">Suivi des missions du jour : <strong id="dateTableauCommandement"></strong></div><div class="stats"><div class="stat"><strong id="nombreAVenir">0</strong><span>Missions à venir</span></div><div class="stat"><strong id="nombreEnCours">0</strong><span>Missions en cours</span></div><div class="stat"><strong id="nombreTerminees">0</strong><span>Missions terminées</span></div></div>
- <div class="card"><h3>Signalements en cours</h3><div id="listeAlertes" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Remontées terrain</h3><div id="listeAlertes" class="empty">Chargement…</div></div>
  <div class="card"><h3>Missions en cours</h3><div id="missionsCommandementEnCours" class="empty">Chargement…</div></div>
  <div class="card"><h3>Missions terminées</h3><div id="missionsCommandementTerminees" class="empty">Chargement…</div></div>
- <div class="card"><h3>Événements du jour</h3><div id="dernieresTransmissions" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Derniers événements signalés</h3><div id="dernieresTransmissions" class="empty">Chargement…</div></div>
 </section></main><footer>ESCORTE INFO • Version connectée</footer><div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -120,7 +120,7 @@ function afficherDonnees(){
  el('missionsEnCours').innerHTML=enCours.length?enCours.map(blocMission).join(''):'<div class="empty">Aucune mission en cours aujourd’hui.</div>';
  el('missionsTerminees').innerHTML=terminees.length?terminees.map(blocMission).join(''):'<div class="empty">Aucune mission terminée aujourd’hui.</div>';
  el('alertesCellule').innerHTML=alertes.length?alertes.map(e=>`<div class="item"><div class="warningline"><span class="triangle">▲</span> ${securiser(e.nature)} EN COURS</div><strong>${securiser(nomMission(e.mission_id))}</strong><div class="meta">Signalé le ${securiser(dateFR(e.date_evenement||e.created_at))}</div>${e.commentaire?`<p>${securiser(e.commentaire)}</p>`:''}</div>`).join(''):'<div class="empty">Aucun signalement en cours aujourd’hui.</div>';
- const actives=missions.filter(m=>!estTerminee(m));const choix=actives.map(m=>`<option value="${securiser(m.id)}">${securiser(m.reference)} • ${securiser(m['date-mission'])}</option>`).join('');const select=el('missionEvenement'),selection=select.value;select.innerHTML='<option value="">Choisir une mission</option>'+choix;if(selection&&actives.some(m=>m.id===selection))select.value=selection;
+ const select=el('missionEvenement'),selection=select.value;const disponibles=missions.filter(m=>!estTerminee(m)||m.id===selection);const choix=disponibles.map(m=>`<option value="${securiser(m.id)}">${securiser(m.reference)} • ${securiser(m['date-mission'])}${estTerminee(m)?' • TERMINÉE':''}</option>`).join('');select.innerHTML='<option value="">Choisir une mission</option>'+choix;if(selection&&disponibles.some(m=>m.id===selection))select.value=selection;
  const dateLimite=dateIlYA30Jours();
  const missionsConservees=new Set(missions.filter(m=>m['date-mission']>=dateLimite).map(m=>m.id));
  const histTerrain=evenements.filter(e=>missionsConservees.has(e.mission_id)).sort(triChronologique);
