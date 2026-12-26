@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESCORTE INFO</title>
+<style>
+:root{--navy:#101d32;--blue:#243e60;--gold:#c8a45d;--light:#f2f4f7;--white:#fff;--text:#202d40;--red:#b42318;--green:#28734e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+header{background:linear-gradient(120deg,#101d32,#29496d);color:white;padding:24px 18px;border-bottom:4px solid var(--gold)}
+header h1{margin:0;letter-spacing:2px;font-size:26px}
+header p{margin:6px 0 0;color:#d8dfeb;font-size:13px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.userline{font-size:12px;color:#e1e8f1;margin-top:12px}
+nav{display:flex;gap:6px;padding:12px;background:white;overflow-x:auto;position:sticky;top:0;z-index:10}
+nav button{border:1px solid #d5dce5;background:#f5f6f8;color:var(--navy);padding:12px;border-radius:7px;font-weight:bold;white-space:nowrap}
+nav button.active{background:var(--navy);color:white;border-color:var(--gold)}
+main{max-width:950px;margin:20px auto;padding:0 14px 35px}
+.page{display:none}.page.active{display:block}
+h2{color:var(--navy);font-size:21px}
+.card{background:white;border:1px solid #dce1e8;border-radius:11px;padding:17px;margin-bottom:15px}
+.card h3{color:var(--navy);margin-top:0}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd3df;border-radius:7px;font-size:15px;background:white}
+textarea{min-height:85px}
+button.action{background:var(--navy);color:white;border:0;border-radius:7px;padding:12px 16px;font-weight:bold;margin-top:12px}
+button.gold{background:var(--gold);color:#17243a}
+button.close{background:#edf1f5;color:var(--navy);border:1px solid #d5dce5;border-radius:6px;padding:9px;margin-top:8px}
+button.small{padding:8px 10px;margin:7px 5px 0 0;font-size:12px}
+button.danger{background:#a8322a;color:#fff}
+button.secondary{background:#e8edf3;color:var(--navy)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.notice{background:#fff8e9;border-left:4px solid var(--gold);padding:12px;border-radius:6px;font-size:13px;margin-bottom:15px}
+.item{background:white;border:1px solid #dce1e8;border-radius:8px;padding:13px;margin:9px 0}
+.item strong{color:var(--navy)}
+.meta{font-size:12px;color:#69778a;margin-top:5px}
+.tag{display:inline-block;background:#eaf0f6;color:#29496d;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;margin-top:7px}
+.alert{background:#f9eaea;color:var(--red)}
+.done{background:#e7f3eb;color:var(--green)}
+.pending{background:#fff4d8;color:#805b10}
+.empty{color:#788597;font-size:13px;padding:15px;text-align:center;border:1px dashed #ccd4df;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:white;padding:14px;border:1px solid #dce1e8;border-radius:9px}
+.stat strong{display:block;font-size:25px;color:var(--navy)}
+.stat span{font-size:11px;color:#69778a}
+footer{text-align:center;font-size:11px;color:#8792a0;padding:20px}
+.hidden{display:none!important}
+.status{font-size:13px;margin-top:10px;white-space:pre-wrap}
+.error{color:#a33}.success{color:#28734e}
+.warningline{display:flex;align-items:center;gap:8px;color:var(--red);font-weight:bold;font-size:13px;margin-top:8px}
+.warningline .triangle{font-size:20px;line-height:1}
+.resolvedline{display:flex;align-items:center;gap:8px;color:var(--green);font-size:12px;font-weight:bold;margin-top:7px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;max-width:calc(100% - 28px);width:max-content;background:#e7f3eb;color:#205d3d;border:1px solid #b9ddc7;border-radius:9px;padding:13px 17px;box-shadow:0 5px 22px #0002;font-size:14px;font-weight:bold;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.visible{opacity:1}
+#toast.errorToast{background:#f9eaea;color:#922b25;border-color:#e9b9b5}
+
+/* Nouvel accueil institutionnel */
+.welcome{background:linear-gradient(125deg,#101d32,#29496d);color:white;padding:32px 22px;border-radius:13px;border-bottom:4px solid var(--gold);margin-bottom:25px;text-align:center}
+.welcome-label{font-size:11px;letter-spacing:2px;color:#d7c08d;font-weight:bold}
+.welcome h2{color:white;font-size:30px;letter-spacing:4px;margin:18px 0 8px}
+.welcome p{color:#e1e8f1;font-size:17px;margin:0}
+.welcome-line{height:2px;width:75px;background:var(--gold);margin:20px auto}
+.welcome-subtitle{font-size:11px;letter-spacing:2px;color:#d7c08d}
+.home-title{font-size:18px;letter-spacing:1px;margin-bottom:5px}
+.home-intro{font-size:13px;color:#69778a;margin-bottom:18px}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:27px}
+.home-stat{background:white;border:1px solid #dce1e8;border-radius:9px;padding:15px 8px;text-align:center}
+.home-stat strong{display:block;font-size:27px;color:var(--navy)}
+.home-stat span{font-size:10px;color:#69778a;font-weight:bold}
+.home-heading{font-size:14px;letter-spacing:1px;margin-bottom:13px}
+.workspace-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.workspace-card{background:white;border:1px solid #dce1e8;border-top:3px solid var(--gold);border-radius:10px;padding:16px}
+.workspace-number{color:var(--gold);font-size:22px;font-weight:bold}
+.workspace-card h3{font-size:15px;margin:12px 0 8px}
+.workspace-card p{font-size:12px;line-height:1.5;min-height:55px}
+.workspace-card button{width:100%;font-size:11px}
+.home-confidentiality{background:#fff;border:1px solid #dce1e8;border-left:4px solid var(--gold);border-radius:8px;padding:14px;margin-top:22px;font-size:12px}
+.home-confidentiality strong{color:var(--navy);letter-spacing:1px}
+@media(max-width:600px){
+ .stats{grid-template-columns:1fr 1fr}
+ .topline{align-items:flex-start}
+ .workspace-grid{grid-template-columns:1fr}
+ .workspace-card p{min-height:0}
+ .home-stats{grid-template-columns:repeat(3,1fr)}
+ .home-stat{padding:12px 4px}
+ .home-stat strong{font-size:23px}
+ .home-stat span{font-size:9px}
+ .welcome h2{font-size:25px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="topline">
+  <div><h1>ESCORTE INFO</h1><p>INFORMATION • SUIVI • COORDINATION</p></div>
+  <button id="deconnexion" class="close hidden" type="button">Déconnexion</button>
+ </div>
+ <div id="utilisateurConnecte" class="userline"></div>
+</header>
+
+<section id="connexion" style="max-width:520px;margin:24px auto;padding:0 14px">
+ <div class="card">
+  <h2>Connexion</h2><p>Connecte-toi avec ton compte individuel.</p>
+  <label>Adresse e-mail</label><input id="email" type="email" autocomplete="username" placeholder="Adresse e-mail">
+  <label>Mot de passe</label><input id="motdepasse" type="password" autocomplete="current-password" placeholder="Mot de passe">
+  <button class="action gold" id="boutonConnexion" type="button">SE CONNECTER</button>
+  <div id="messageConnexion" class="status"></div>
+ </div>
+ <div class="notice">N’utilise que des références et commentaires génériques. Ne saisis aucune information sur les personnels engagés, les lieux de départ ou les destinations.</div>
+</section>
+
+<section id="recuperation" class="hidden" style="max-width:520px;margin:24px auto;padding:0 14px">
+ <div class="card">
+  <h2>Nouveau mot de passe</h2><p>Choisis un nouveau mot de passe pour ton compte.</p>
+  <label>Nouveau mot de passe</label><input id="nouveauMotDePasse" type="password" autocomplete="new-password" minlength="8" placeholder="8 caractères minimum">
+  <label>Confirmer le nouveau mot de passe</label><input id="confirmerMotDePasse" type="password" autocomplete="new-password" minlength="8" placeholder="Confirmer le mot de passe">
+  <button class="action gold" id="boutonModifierMotDePasse" type="button">ENREGISTRER LE NOUVEAU MOT DE PASSE</button>
+  <div id="messageRecuperation" class="status"></div>
+ </div>
+</section>
+
+<nav id="navigation" class="hidden">
+ <button class="active" data-page="accueil">ACCUEIL</button>
+ <button data-page="terrain" id="navTerrain">TERRAIN</button>
+ <button data-page="cellule" id="navCellule">CELLULE</button>
+ <button data-page="commandement" id="navCommandement">COMMANDEMENT</button>
+ <button data-page="comptes" id="navComptes" class="hidden">GESTION DES COMPTES</button>
+</nav>
+
+<main id="application" class="hidden">
+<section id="accueil" class="page active">
+ <div class="welcome">
+  <div class="welcome-label">ESPACE NATIONAL DE SUPERVISION</div>
+  <h2>ESCORTE INFO</h2>
+  <p>Centraliser. Coordonner. Superviser.</p>
+  <div class="welcome-line"></div>
+  <div class="welcome-subtitle">INFORMATION • SUIVI • COORDINATION</div>
+ </div>
+ <h2 class="home-title">ESPACE DE SUPERVISION</h2>
+ <p class="home-intro">Accède à ton espace de travail selon ton profil.</p>
+ <div class="home-stats">
+  <div class="home-stat"><strong id="accueilAVenir">0</strong><span>MISSIONS À VENIR</span></div>
+  <div class="home-stat"><strong id="accueilEnCours">0</strong><span>MISSIONS EN COURS</span></div>
+  <div class="home-stat"><strong id="accueilTerminees">0</strong><span>MISSIONS TERMINÉES</span></div>
+ </div>
+ <h3 class="home-heading">ACCÈS AUX ESPACES DE TRAVAIL</h3>
+ <div class="workspace-grid">
+  <div class="workspace-card" id="accueilTerrain">
+   <div class="workspace-number">01</div><h3>TERRAIN</h3>
+   <p>Transmission des événements et suivi des missions.</p>
+   <button class="action gold" data-accueil-page="terrain" type="button">ACCÉDER</button>
+  </div>
+  <div class="workspace-card" id="accueilCellule">
+   <div class="workspace-number">02</div><h3>CELLULE</h3>
+   <p>Création, organisation et suivi des fiches de mission.</p>
+   <button class="action gold" data-accueil-page="cellule" type="button">ACCÉDER</button>
+  </div>
+  <div class="workspace-card" id="accueilCommandement">
+   <div class="workspace-number">03</div><h3>COMMANDEMENT</h3>
+   <p>Supervision générale et tableau de bord.</p>
+   <button class="action gold" data-accueil-page="commandement" type="button">ACCÉDER</button>
+  </div>
+ </div>
+ <div class="home-confidentiality">
+  <strong>CONFIDENTIALITÉ</strong>
+  <p>Les informations saisies doivent rester génériques. Aucune donnée relative aux personnels engagés, aux lieux de départ ou aux destinations ne doit être enregistrée.</p>
+ </div>
+</section>
+
+<section id="cellule" class="page">
+ <h2>CELLULE – Gestion des missions</h2>
+ <div class="meta">Suivi des missions du jour : <strong id="dateTableauCellule"></strong></div>
+ <div class="card" id="formulaireMission">
+  <h3>Créer une fiche de mission</h3>
+  <label>Référence / nom de mission *</label><input id="nomMission" maxlength="80" placeholder="Référence de mission">
+  <label>Catégorie *</label>
+  <select id="categorieMission"><option value="">Choisir</option><option value="Auto">Auto</option><option value="DP">DP</option><option value="Mon">Mon</option><option value="Pool">Pool</option><option value="QL">QL</option><option value="Tan">Tan</option></select>
+  <label>Date de mission *</label><input id="dateMission" type="date">
+  <label>Observations complémentaires</label><textarea id="observations" placeholder="Observations générales non sensibles"></textarea>
+  <button class="action gold" id="creerMission">CRÉER LA MISSION</button><div id="messageMission" class="status" aria-live="polite"></div>
+ </div>
+ <div class="card"><h3>Signalements à traiter</h3><div id="alertesCellule" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Missions à venir</h3><div id="missionsAVenir" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Missions en cours</h3><div id="missionsEnCours" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Missions terminées</h3><div id="missionsTerminees" class="empty">Chargement…</div></div>
+</section>
+
+<section id="terrain" class="page">
+ <h2>TERRAIN – Transmission</h2>
+ <div class="notice">Ne saisir aucune donnée permettant d'identifier les personnels, le départ ou la destination. L'heure est enregistrée automatiquement au moment de la validation.</div>
+ <div class="card" id="formulaireEvenement">
+  <h3>Nouvel événement</h3>
+  <label>Mission concernée *</label><select id="missionEvenement"><option value="">Chargement des missions…</option></select>
+  <label>Événement *</label>
+  <select id="typeEvenement"><option value="">Choisir</option><option>Départ</option><option>Arrivée</option><option>Repas</option><option>Incident</option><option>Difficulté signalée</option><option>Fin d'incident</option><option>Fin de difficulté</option></select>
+  <label>Date et heure (automatiques)</label><input type="datetime-local" id="dateEvenement" readonly aria-readonly="true">
+  <div class="meta">Horodatage généré automatiquement à l'enregistrement.</div>
+  <label>Commentaires</label><textarea id="commentaireEvenement" placeholder="Commentaires complémentaires non sensibles"></textarea>
+  <button class="action gold" id="enregistrerEvenement">ENREGISTRER L’ÉVÉNEMENT</button><div id="messageEvenement" class="status" aria-live="polite"></div>
+ </div>
+ <div class="card"><h3>Historique chronologique des événements</h3><div id="historiqueEvenements" class="empty">Chargement…</div></div>
+</section>
+
+<section id="commandement" class="page">
+ <h2>COMMANDEMENT – Tableau de bord</h2>
+ <div class="meta">Suivi des missions du jour : <strong id="dateTableauCommandement"></strong></div>
+ <div class="stats">
+  <div class="stat"><strong id="nombreAVenir">0</strong><span>Missions à venir</span></div>
+  <div class="stat"><strong id="nombreEnCours">0</strong><span>Missions en cours</span></div>
+  <div class="stat"><strong id="nombreTerminees">0</strong><span>Missions terminées</span></div>
+ </div>
+ <div class="card"><h3>Remontées terrain</h3><div id="listeAlertes" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Missions en cours</h3><div id="missionsCommandementEnCours" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Missions terminées</h3><div id="missionsCommandementTerminees" class="empty">Chargement…</div></div>
+ <div class="card"><h3>Derniers événements signalés</h3><div id="dernieresTransmissions" class="empty">Chargement…</div></div>
+</section>
+
+<section id="comptes" class="page">
+ <h2>GESTION DES COMPTES</h2>
+ <div class="notice"><b>Accès administrateur uniquement.</b> Cette rubrique gère les comptes de connexion. Ne renseigne ici aucune information opérationnelle relative aux missions.</div>
+ <div class="card">
+  <h3>Inviter un collègue</h3>
+  <label>Nom du collègue *</label><input id="compteNom" maxlength="100" placeholder="Nom et prénom">
+  <label>Adresse e-mail *</label><input id="compteEmail" type="email" autocomplete="off" placeholder="adresse@exemple.fr">
+  <label>Profil *</label><select id="compteRole"><option value="collegue">Conseiller technique</option><option value="terrain">Opérateur</option></select>
+  <button class="action gold" id="boutonInviter">ENVOYER L’INVITATION</button><div id="messageInvitation" class="status" aria-live="polite"></div>
+ </div>
+ <div class="card">
+  <div class="topline"><h3>Comptes existants</h3><button class="action small" id="actualiserComptes" type="button">ACTUALISER</button></div>
+  <div id="listeComptes" class="empty">Clique sur Actualiser pour charger les comptes.</div><div id="messageComptes" class="status" aria-live="polite"></div>
+ </div>
+</section>
+</main>
+
+<footer>ESCORTE INFO • Espace de supervision</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL='https://utgaxpyfhyphnaovriaf.supabase.co';
+const SUPABASE_KEY='sb_publishable_7YpbToWzhEIK9DyivV9z1Q_Ob9S7pXQ';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const GESTION_COMPTES_URL=SUPABASE_URL+'/functions/v1/gestion-comptes';
+
+let utilisateur=null,profil=null,missions=[],evenements=[],toastTimer=null;
+const el=id=>document.getElementById(id);
+
+function securiser(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dateFR(v){if(!v)return '';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});}
+function message(id,txt,classe=''){const n=el(id);n.textContent=txt;n.className='status '+classe;}
+function toast(txt,erreur=false){const n=el('toast');n.textContent=txt;n.classList.toggle('errorToast',erreur);n.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('visible'),3500);}
+function maintenantLocal(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;}
+function dateLocale(d=new Date()){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+function dateIlYA30Jours(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-30);return dateLocale(d);}
+function missionDuJour(m){return m['date-mission']===dateLocale();}
+function afficherRecuperation(){el('connexion').classList.add('hidden');el('navigation').classList.add('hidden');el('application').classList.add('hidden');el('deconnexion').classList.add('hidden');el('recuperation').classList.remove('hidden');el('nouveauMotDePasse').focus();}
+function estAdministrateur(){return ['admin','administrateur'].includes(String(profil?.role||'').toLowerCase());}
+function roleActuel(){return String(profil?.role||'').toLowerCase();}
+function roleAutorise(){return ['admin','administrateur','collegue','terrain'].includes(roleActuel());}
+function peutCellule(){return estAdministrateur()||roleActuel()==='collegue';}
+function peutTerrain(){return roleAutorise();}
+function peutCommandement(){return estAdministrateur()||roleActuel()==='collegue';}
+function libelleRole(role){const r=String(role||'').toLowerCase();if(['admin','administrateur'].includes(r))return 'Administrateur';if(r==='collegue')return 'Conseiller technique';if(r==='terrain')return 'Opérateur';return role||'non attribué';}
+function pageAutorisee(page){if(page==='accueil')return true;if(page==='terrain')return peutTerrain();if(page==='cellule')return peutCellule();if(page==='commandement')return peutCommandement();if(page==='comptes')return estAdministrateur();return false;}
+
+function afficherNavigation(){
+ el('navigation').classList.remove('hidden');
+ el('application').classList.remove('hidden');
+ el('connexion').classList.add('hidden');
+ el('deconnexion').classList.remove('hidden');
+ el('navTerrain').classList.toggle('hidden',!peutTerrain());
+ el('navCellule').classList.toggle('hidden',!peutCellule());
+ el('navCommandement').classList.toggle('hidden',!peutCommandement());
+ el('navComptes').classList.toggle('hidden',!estAdministrateur());
+ el('formulaireMission').classList.toggle('hidden',!peutCellule());
+ el('formulaireEvenement').classList.toggle('hidden',!peutTerrain());
+
+ // Les cartes d'accueil suivent exactement les droits du profil connecté.
+ el('accueilTerrain').classList.toggle('hidden',!peutTerrain());
+ el('accueilCellule').classList.toggle('hidden',!peutCellule());
+ el('accueilCommandement').classList.toggle('hidden',!peutCommandement());
+
+ el('utilisateurConnecte').textContent=(utilisateur?.email||'')+' • Profil : '+libelleRole(profil?.role);
+}
+
+function ouvrirPage(page){
+ if(!pageAutorisee(page)){toast('Accès non autorisé à cette rubrique.',true);return;}
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));
+ if(page==='terrain')el('dateEvenement').value=maintenantLocal();
+ if(page==='comptes')chargerComptes();
+}
+
+function nomMission(id){return missions.find(m=>m.id===id)?.reference||'Mission';}
+function libelleCategorie(v){const c={A:'Auto',D:'DP',M:'Mon',P:'Pool',T:'Tan'};return c[v]||v||'—';}
+function triChronologique(a,b){return new Date(a.date_evenement||a.created_at)-new Date(b.date_evenement||b.created_at);}
+
+function etatSignalements(){
+ const actifs=new Map(),liste=[...evenements].sort(triChronologique);
+ for(const e of liste){
+  const i=e.type==='Incident',d=e.type==='Difficulté signalée',fi=e.type==="Fin d'incident",fd=e.type==='Fin de difficulté';
+  if(i||d){const cle=e.mission_id+'|'+(i?'incident':'difficulte');actifs.set(cle,{...e,nature:i?'Incident':'Difficulté'});}
+  else if(fi||fd){const cle=e.mission_id+'|'+(fi?'incident':'difficulte');actifs.delete(cle);}
+ }
+ return [...actifs.values()].sort(triChronologique);
+}
+function aDemarre(m){return evenements.some(e=>e.mission_id===m.id&&e.type==='Départ');}
+function estTerminee(m){return !!m.terminee||evenements.some(e=>e.mission_id===m.id&&e.type==='Arrivée');}
+function statutMission(m){if(estTerminee(m))return '<span class="tag done">TERMINÉE</span>';if(aDemarre(m))return '<span class="tag">EN COURS</span>';return '<span class="tag pending">À VENIR</span>';}
+function indicateurAlerte(id){return etatSignalements().some(e=>e.mission_id===id)?'<div class="warningline"><span class="triangle">▲</span> SIGNALEMENT ACTIF</div>':'';}
+
+function blocMission(m){
+ const ev=evenements.filter(e=>e.mission_id===m.id).sort(triChronologique),dernier=ev[ev.length-1];
+ return `<div class="item"><strong>${securiser(m.reference)}</strong><div class="meta">Catégorie ${securiser(libelleCategorie(m.categorie))} • ${securiser(m['date-mission'])}</div>${m.observations?`<p>${securiser(m.observations)}</p>`:''}${statutMission(m)}${indicateurAlerte(m.id)}${dernier?`<div class="meta">Dernier événement : ${securiser(dernier.type)} • ${securiser(dateFR(dernier.date_evenement||dernier.created_at))}</div>`:''}</div>`;
+}
+function blocEvenement(e){
+ const a=['Incident','Difficulté signalée'].includes(e.type),f=["Fin d'incident",'Fin de difficulté'].includes(e.type);
+ return `<div class="item"><strong>${securiser(e.type)}</strong><div class="meta">${securiser(nomMission(e.mission_id))} • ${securiser(dateFR(e.date_evenement||e.created_at))}</div><span class="tag ${a?'alert':f?'done':''}">${a?'▲ SIGNALEMENT':f?'SIGNALEMENT CLÔTURÉ':'INFORMATION'}</span>${e.commentaire?`<p>${securiser(e.commentaire)}</p>`:''}</div>`;
+}
+
+async function chargerDonnees(){
+ const [mr,er]=await Promise.all([
+  db.from('missions').select('id,reference,categorie,date-mission,observations,terminee').order('date-mission',{ascending:false}),
+  db.from('evenements').select('id,mission_id,type,commentaire,created_at,created_by,date_evenement').order('date_evenement',{ascending:true})
+ ]);
+ if(mr.error)throw new Error('Lecture missions : '+mr.error.message);
+ if(er.error)throw new Error('Lecture événements : '+er.error.message);
+ missions=mr.data||[];evenements=er.data||[];
+ await synchroniserCloturesAutomatiques();
+ afficherDonnees();
+}
+
+async function synchroniserCloturesAutomatiques(){
+ const a=missions.filter(m=>!m.terminee&&evenements.some(e=>e.mission_id===m.id&&e.type==='Arrivée'));
+ for(const m of a){
+  const {error}=await db.from('missions').update({terminee:true}).eq('id',m.id);
+  if(error)throw new Error('Clôture automatique impossible : '+error.message);
+  m.terminee=true;
+ }
+}
+
+function afficherDonnees(){
+ const jour=missions.filter(missionDuJour);
+ const a=jour.filter(m=>!estTerminee(m)&&!aDemarre(m));
+ const c=jour.filter(m=>!estTerminee(m)&&aDemarre(m));
+ const t=jour.filter(estTerminee);
+ const ids=new Set(jour.map(m=>m.id));
+ const alertes=etatSignalements().filter(e=>ids.has(e.mission_id));
+ const auj=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'});
+ el('dateTableauCellule').textContent=auj;
+ el('dateTableauCommandement').textContent=auj;
+
+ el('missionsAVenir').innerHTML=a.length?a.map(blocMission).join(''):'<div class="empty">Aucune mission à venir aujourd’hui.</div>';
+ el('missionsEnCours').innerHTML=c.length?c.map(blocMission).join(''):'<div class="empty">Aucune mission en cours aujourd’hui.</div>';
+ el('missionsTerminees').innerHTML=t.length?t.map(blocMission).join(''):'<div class="empty">Aucune mission terminée aujourd’hui.</div>';
+
+ el('alertesCellule').innerHTML=alertes.length?alertes.map(e=>`<div class="item"><div class="warningline"><span class="triangle">▲</span> ${securiser(e.nature)} EN COURS</div><strong>${securiser(nomMission(e.mission_id))}</strong><div class="meta">Signalé le ${securiser(dateFR(e.date_evenement||e.created_at))}</div>${e.commentaire?`<p>${securiser(e.commentaire)}</p>`:''}</div>`).join(''):'<div class="empty">Aucun signalement en cours aujourd’hui.</div>';
+
+ const s=el('missionEvenement'),selection=s.value;
+ const dispo=missions.filter(m=>!estTerminee(m)||m.id===selection);
+ s.innerHTML='<option value="">Choisir une mission</option>'+dispo.map(m=>`<option value="${securiser(m.id)}">${securiser(m.reference)} • ${securiser(m['date-mission'])}${estTerminee(m)?' • TERMINÉE':''}</option>`).join('');
+ if(selection&&dispo.some(m=>m.id===selection))s.value=selection;
+
+ const conserves=new Set(missions.filter(m=>m['date-mission']>=dateIlYA30Jours()).map(m=>m.id));
+ const hist=evenements.filter(e=>conserves.has(e.mission_id)).sort(triChronologique);
+ el('historiqueEvenements').innerHTML=hist.length?hist.map(blocEvenement).join(''):'<div class="empty">Aucun événement conservé sur les 30 derniers jours.</div>';
+
+ const evJour=evenements.filter(e=>ids.has(e.mission_id)).sort(triChronologique);
+ el('listeAlertes').innerHTML=alertes.length?alertes.map(e=>`<div class="item"><div class="warningline"><span class="triangle">▲</span> ${securiser(e.nature)} EN COURS</div><strong>${securiser(nomMission(e.mission_id))}</strong><div class="meta">Signalé le ${securiser(dateFR(e.date_evenement||e.created_at))}</div>${e.commentaire?`<p>${securiser(e.commentaire)}</p>`:''}</div>`).join(''):'<div class="empty">Aucun signalement en cours aujourd’hui.</div>';
+ el('missionsCommandementEnCours').innerHTML=c.length?c.map(blocMission).join(''):'<div class="empty">Aucune mission en cours aujourd’hui.</div>';
+ el('missionsCommandementTerminees').innerHTML=t.length?t.map(blocMission).join(''):'<div class="empty">Aucune mission terminée aujourd’hui.</div>';
+ el('dernieresTransmissions').innerHTML=evJour.length?evJour.map(blocEvenement).join(''):'<div class="empty">Aucun événement aujourd’hui.</div>';
+
+ el('nombreAVenir').textContent=a.length;
+ el('nombreEnCours').textContent=c.length;
+ el('nombreTerminees').textContent=t.length;
+
+ // Les trois indicateurs de l'accueil reprennent les mêmes chiffres que le tableau de bord.
+ el('accueilAVenir').textContent=a.length;
+ el('accueilEnCours').textContent=c.length;
+ el('accueilTerminees').textContent=t.length;
+}
+
+async function actualiser(){try{await chargerDonnees();return true;}catch(e){toast(e.message,true);return false;}}
+
+async function appelerGestionComptes(payload){
+ if(!estAdministrateur())throw new Error('Accès administrateur uniquement.');
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session?.access_token)throw new Error('Session administrateur absente ou expirée. Reconnecte-toi.');
+ const response=await fetch(GESTION_COMPTES_URL,{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},
+  body:JSON.stringify(payload)
+ });
+ let result={};
+ try{result=await response.json();}catch{throw new Error('Réponse illisible de la fonction gestion-comptes.');}
+ if(!response.ok||result.success===false)throw new Error(result.error||'Erreur lors de la gestion du compte.');
+ return result;
+}
+
+async function chargerComptes(){
+ if(!estAdministrateur())return;
+ el('listeComptes').innerHTML='<div class="empty">Chargement des comptes…</div>';
+ message('messageComptes','');
+ try{
+  const r=await appelerGestionComptes({action:'lister'});
+  const comptes=Array.isArray(r.comptes)?r.comptes:[];
+  if(!comptes.length){el('listeComptes').innerHTML='<div class="empty">Aucun compte retourné.</div>';return;}
+  el('listeComptes').innerHTML=comptes.map(c=>{
+   const moi=c.uuid===utilisateur.id,actif=c.actif===true;
+   return `<div class="item"><strong>${securiser(c.nom||'Nom non renseigné')}</strong><div class="meta">${securiser(c.email||'E-mail absent')} • Profil : ${securiser(libelleRole(c.role))}</div><span class="tag ${actif?'done':'alert'}">${actif?'ACTIF':'DÉSACTIVÉ'}</span>${moi?'<div class="meta">Compte administrateur actuellement connecté</div>':`<div><button type="button" class="action small ${actif?'danger':'gold'}" data-user-id="${securiser(c.uuid)}" data-action="${actif?'desactiver':'reactiver'}">${actif?'DÉSACTIVER':'RÉACTIVER'}</button></div>`}</div>`;
+  }).join('');
+  el('listeComptes').querySelectorAll('button[data-user-id]').forEach(b=>b.addEventListener('click',()=>modifierEtatCompte(b.dataset.userId,b.dataset.action,b)));
+ }catch(e){
+  el('listeComptes').innerHTML='<div class="empty">Impossible de charger les comptes.</div>';
+  message('messageComptes',e.message,'error');
+ }
+}
+
+async function modifierEtatCompte(userId,action,bouton){
+ const verbe=action==='desactiver'?'désactiver':'réactiver';
+ if(!confirm(`Confirmer : ${verbe} ce compte ?`))return;
+ bouton.disabled=true;
+ try{
+  const r=await appelerGestionComptes({action,userId});
+  toast(r.message||'Opération effectuée.');
+  await chargerComptes();
+ }catch(e){
+  bouton.disabled=false;
+  message('messageComptes',e.message,'error');
+ }
+}
+
+async function ouvrirSession(session){
+ utilisateur=session.user;
+
+ // La table profils utilise la colonne uuid (et non id).
+ const {data,error}=await db
+  .from('profils')
+  .select('uuid,nom,role')
+  .eq('uuid',utilisateur.id)
+  .maybeSingle();
+
+ if(error||!data){
+  await db.auth.signOut();
+  utilisateur=null;profil=null;
+  el('connexion').classList.remove('hidden');
+  message('messageConnexion','Aucun profil attribué à ce compte. Contacte l’administrateur.','error');
+  return;
+ }
+
+ profil=data;
+
+ if(!roleAutorise()){
+  await db.auth.signOut();
+  utilisateur=null;profil=null;
+  el('connexion').classList.remove('hidden');
+  message('messageConnexion','Profil non reconnu. Contacte l’administrateur.','error');
+  return;
+ }
+
+ afficherNavigation();
+ ouvrirPage('accueil');
+ try{await chargerDonnees();}catch(e){toast(e.message,true);}
+}
+
+el('boutonConnexion').addEventListener('click',async()=>{
+ const email=el('email').value.trim(),password=el('motdepasse').value;
+ if(!email||!password){message('messageConnexion','Renseigne ton adresse e-mail et ton mot de passe.','error');return;}
+ el('boutonConnexion').disabled=true;
+ message('messageConnexion','Connexion en cours…');
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ el('boutonConnexion').disabled=false;
+ if(error){message('messageConnexion','Connexion impossible : '+error.message,'error');return;}
+ await ouvrirSession(data.session);
+});
+
+el('boutonModifierMotDePasse').addEventListener('click',async()=>{
+ const p=el('nouveauMotDePasse').value,c=el('confirmerMotDePasse').value;
+ if(p.length<8){message('messageRecuperation','Le mot de passe doit contenir au moins 8 caractères.','error');return;}
+ if(p!==c){message('messageRecuperation','Les deux mots de passe ne correspondent pas.','error');return;}
+ el('boutonModifierMotDePasse').disabled=true;
+ message('messageRecuperation','Mise à jour en cours…');
+ const {error}=await db.auth.updateUser({password:p});
+ el('boutonModifierMotDePasse').disabled=false;
+ if(error){message('messageRecuperation','Modification impossible : '+error.message,'error');return;}
+ message('messageRecuperation','Mot de passe modifié avec succès.','success');
+ el('nouveauMotDePasse').value='';el('confirmerMotDePasse').value='';
+ setTimeout(async()=>{
+  el('recuperation').classList.add('hidden');
+  const {data:{session}}=await db.auth.getSession();
+  if(session)await ouvrirSession(session);
+  else{el('connexion').classList.remove('hidden');message('messageConnexion','Mot de passe modifié. Connecte-toi avec ton nouveau mot de passe.','success');}
+ },1400);
+});
+
+el('motdepasse').addEventListener('keydown',e=>{if(e.key==='Enter')el('boutonConnexion').click();});
+el('deconnexion').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
+
+el('creerMission').addEventListener('click',async()=>{
+ if(!peutCellule()){toast('Tu ne disposes pas des droits pour créer une mission.',true);return;}
+ const reference=el('nomMission').value.trim(),categorie=el('categorieMission').value,date=el('dateMission').value,observations=el('observations').value.trim();
+ if(!reference||!categorie||!date){message('messageMission','Renseigne la référence, la catégorie et la date.','error');return;}
+ el('creerMission').disabled=true;
+ const {error}=await db.from('missions').insert({reference,categorie,'date-mission':date,observations,terminee:false});
+ el('creerMission').disabled=false;
+ if(error){message('messageMission','Création impossible : '+error.message,'error');return;}
+ el('nomMission').value='';el('categorieMission').value='';el('dateMission').value='';el('observations').value='';
+ message('messageMission','Mission enregistrée avec succès.','success');
+ await actualiser();toast('Mission enregistrée.');
+});
+
+el('enregistrerEvenement').addEventListener('click',async()=>{
+ if(!peutTerrain()){toast('Tu ne disposes pas des droits pour transmettre un événement.',true);return;}
+ const mission_id=el('missionEvenement').value,type=el('typeEvenement').value,commentaire=el('commentaireEvenement').value.trim();
+ if(!mission_id||!type){message('messageEvenement','Renseigne la mission et le type d’événement.','error');return;}
+ const horodatage=new Date().toISOString(),missionSelectionnee=mission_id;
+ el('enregistrerEvenement').disabled=true;
+ const {error}=await db.from('evenements').insert({mission_id,type,commentaire,created_by:utilisateur.id,created_at:horodatage,date_evenement:horodatage});
+ el('enregistrerEvenement').disabled=false;
+ if(error){message('messageEvenement','Enregistrement impossible : '+error.message,'error');return;}
+ el('typeEvenement').value='';el('commentaireEvenement').value='';el('dateEvenement').value=maintenantLocal();
+ await actualiser();
+ el('missionEvenement').value=missionSelectionnee;
+ message('messageEvenement','Événement enregistré avec succès.','success');
+ toast('Événement enregistré.');
+});
+
+el('boutonInviter').addEventListener('click',async()=>{
+ if(!estAdministrateur()){message('messageInvitation','Accès administrateur uniquement.','error');return;}
+ const nom=el('compteNom').value.trim(),email=el('compteEmail').value.trim(),role=el('compteRole').value;
+ if(!nom||!email){message('messageInvitation','Renseigne le nom et l’adresse e-mail.','error');return;}
+ el('boutonInviter').disabled=true;
+ message('messageInvitation','Envoi de l’invitation en cours…');
+ try{
+  const r=await appelerGestionComptes({action:'inviter',nom,email,role});
+  message('messageInvitation',r.message||'Invitation envoyée.','success');
+  el('compteNom').value='';el('compteEmail').value='';
+  await chargerComptes();
+ }catch(e){message('messageInvitation',e.message,'error');}
+ finally{el('boutonInviter').disabled=false;}
+});
+
+el('actualiserComptes').addEventListener('click',chargerComptes);
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>ouvrirPage(b.dataset.page)));
+document.querySelectorAll('[data-accueil-page]').forEach(b=>{
+ b.addEventListener('click',()=>ouvrirPage(b.dataset.accueilPage));
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY')afficherRecuperation();
+});
+
+let derniereDateAffichee=dateLocale();
+setInterval(()=>{
+ const maintenant=dateLocale();
+ if(maintenant!==derniereDateAffichee){
+  derniereDateAffichee=maintenant;
+  if(utilisateur)actualiser();
+ }
+},30000);
+
+(async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ if(location.hash.includes('type=recovery')){
+  if(session)afficherRecuperation();
+  else message('messageConnexion','Lien de récupération détecté, mais la session de récupération n’a pas pu être ouverte. Demande un nouveau mail de réinitialisation.','error');
+  return;
+ }
+ if(session)await ouvrirSession(session);
+})();
+</script>
+</body>
+</html>
